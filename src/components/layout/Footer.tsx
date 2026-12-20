@@ -40,7 +40,7 @@ const Footer = () => {
                     </a>
 
                     <a
-                        href="#about"
+                        href="#contact"
                         className="group relative inline-block"
                     >
                         <LocalizedText id="nav.contact" />

@@ -163,7 +163,7 @@ const About = () => {
             {/* Header */}
             <div
                 ref={titleRef}
-                className="mb-20 flex items-end justify-between"
+                className="mb-20 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
             >
                 <h2 className="font-instrument text-6xl tracking-[-0.04em] md:text-9xl">
                     <LocalizedText id="nav.about" />
@@ -177,7 +177,7 @@ const About = () => {
             {/* Content */}
             <div
                 ref={contentRef}
-                className="grid gap-16 px-4 md:grid-cols-[1fr_280px] md:px-16"
+                className="grid gap-16 sm:px-4 lg:grid-cols-[minmax(0,1fr)_280px] xl:px-16"
             >
                 {/* Information */}
                 <div
@@ -188,7 +188,7 @@ const About = () => {
                         <LocalizedText id="about.intro" />
                     </p>
 
-                    <div className="mt-16 flex gap-16 md:mt-24">
+                    <div className="mt-16 grid grid-cols-2 gap-4 wrap-anywhere sm:flex sm:gap-16 md:mt-24">
                         <div className="about-detail">
                             <span className="mb-2 block text-[11px] uppercase tracking-[0.12em]">
                                 <LocalizedText id="about.locationLabel" />
@@ -213,8 +213,9 @@ const About = () => {
 
                 {/* Actions */}
                 <div
+                    id="contact"
                     ref={actionsRef}
-                    className="flex flex-col gap-3 md:pt-1"
+                    className="flex scroll-mt-12 flex-col gap-3 md:pt-1"
                 >
                     <a
                         href="mailto:joseacostanaranjo@hotmail.com"

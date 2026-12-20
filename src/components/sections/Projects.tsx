@@ -70,7 +70,7 @@ const Projects = () => {
             gsap.set(subtitle, {
                 opacity: 0,
                 y: -60,
-                x: 30,
+                x: 20,
             });
 
             gsap.set(projectRows, {
@@ -207,7 +207,7 @@ const Projects = () => {
                 {/* Header */}
                 <div
                     ref={headerRef}
-                    className="mb-20 flex items-end justify-between"
+                    className="mb-20 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
                 >
                     <h2 className="font-instrument text-6xl tracking-[-0.04em] md:text-9xl">
                         <LocalizedText id="nav.work" />
@@ -243,7 +243,7 @@ const Projects = () => {
                             }
                             className="group block border-t border-black/15 py-10 transition-opacity duration-300 hover:opacity-70"
                         >
-                            <div className="project-row grid grid-cols-[40px_1fr_auto] items-start gap-6 md:grid-cols-[60px_1fr_200px_auto]">
+                            <div className="project-row grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 sm:gap-6 md:grid-cols-[60px_minmax(0,1fr)_200px_auto]">
 
                                 {/* Number */}
                                 <span className="text-[11px] uppercase tracking-[0.1em]">
@@ -252,7 +252,7 @@ const Projects = () => {
 
                                 {/* Project information */}
                                 <div>
-                                    <h3 className="italic text-4xl leading-none tracking-[-0.03em] transition-transform duration-500 ease-out group-hover:translate-x-3 md:text-6xl">
+                                    <h3 className="italic text-[clamp(1.75rem,9vw,2.25rem)] leading-none tracking-[-0.03em] wrap-anywhere transition-transform duration-500 ease-out group-hover:translate-x-3 md:text-[clamp(2.5rem,5vw,3.75rem)]">
                                         <LocalizedText id={project.titleKey} />
                                     </h3>
 

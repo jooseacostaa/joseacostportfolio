@@ -86,7 +86,7 @@ const Hero = () => {
     return (
         <section
             ref={heroRef}
-            className="relative min-h-screen w-full overflow-hidden px-6 py-6 md:px-8 md:py-8"
+            className="relative flex min-h-svh w-full flex-col overflow-hidden pt-[max(7.5rem,25svh)] pb-[max(5rem,12svh)]"
         >
             {/* Gradient Waves background */}
             <PortfolioBackground />
@@ -97,7 +97,7 @@ const Hero = () => {
                     José Acosta
                 </span>
 
-                <div className="ml-auto flex items-center gap-2 sm:gap-6">
+                <div className="ml-auto flex items-center gap-2 whitespace-nowrap max-[360px]:text-[10px] max-[360px]:tracking-[0.06em] sm:gap-6">
                     <a
                         href="#work"
                         className="group relative inline-block"
@@ -117,7 +117,7 @@ const Hero = () => {
                     </a>
 
                     <a
-                        href="#about"
+                        href="#contact"
                         className="group relative inline-block"
                     >
                         <LocalizedText id="nav.contact" />
@@ -131,10 +131,10 @@ const Hero = () => {
             {/* Main title */}
             <div
                 ref={titleScrollRef}
-                className="absolute inset-x-0 top-[25%] z-10 flex justify-center pointer-events-none"
+                className="pointer-events-none relative z-10 flex justify-center"
             >
                 <div ref={titleIntroRef} className="hero-title-intro">
-                    <h1 className="font-instrument text-center text-[clamp(6rem,21vw,22rem)] font-normal leading-[0.75] tracking-[-0.05em]">
+                    <h1 className="font-instrument pb-[0.24em] text-center text-[clamp(min(25vw,6rem),21vw,22rem)] font-normal leading-[0.75] tracking-[-0.05em]">
                         <span>JOSÉ </span>
                         <span className="italic">
                             ACOSTA
@@ -146,13 +146,13 @@ const Hero = () => {
             {/* About + social links */}
             <div
                 ref={aboutRef}
-                className="absolute bottom-[12%] left-[5%] right-[5%] z-10 max-w-xl"
+                className="relative z-10 mx-[5%] mt-auto max-w-xl"
             >
-                <p className="font-instrument mb-8 max-w-xl text-2xl leading-[1.1] tracking-[-0.02em] md:text-3xl">
+                <p className="font-instrument mb-8 max-w-xl text-[clamp(1.25rem,6.4vw,1.5rem)] leading-[1.1] tracking-[-0.02em] md:text-3xl">
                     <LocalizedText id="hero.intro" />
                 </p>
 
-                <div className="flex gap-8 text-sm italic uppercase tracking-[0.12em]">
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs italic uppercase tracking-[0.12em] sm:gap-x-8 sm:text-sm">
                     <a
                         href="https://www.instagram.com/jooseacostaa/"
                         target="_blank"

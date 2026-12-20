@@ -7,8 +7,7 @@ import PageTransition from "@/components/layout/PageTransition";
 import "./globals.css";
 
 export const metadata: Metadata = {
-    title: "José Acosta — Software Developer",
-    description: "Portfolio de José Acosta, Software Developer.",
+    metadataBase: new URL("https://joseacostportfolio.vercel.app"),
 };
 
 export default function RootLayout({
