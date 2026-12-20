@@ -149,7 +149,7 @@ const Projects = () => {
     const handleMouseMove = (
         event: React.MouseEvent<HTMLDivElement>
     ) => {
-        previewRef.current?.moveTo(event.clientX + 30, event.clientY + 30);
+        previewRef.current?.moveTo(event.clientX, event.clientY);
     };
 
     /*
@@ -187,7 +187,7 @@ const Projects = () => {
 
         startProjectTransition({
             href: `/projects/${slug}`,
-            image: project.image,
+            image: project.image.src,
             origin: {
                 left: bounds.left,
                 top: bounds.top,
@@ -198,81 +198,83 @@ const Projects = () => {
     };
 
     return (
-        <section
-            ref={workRef}
-            id="work"
-            className="min-h-screen px-6 py-24 md:px-8 md:py-20"
-        >
-            {/* Header */}
-            <div
-                ref={headerRef}
-                className="mb-20 flex items-end justify-between"
+        <>
+            <section
+                ref={workRef}
+                id="work"
+                className="min-h-screen px-6 py-24 md:px-8 md:py-20"
             >
-                <h2 className="font-instrument text-6xl tracking-[-0.04em] md:text-9xl">
-                    <LocalizedText id="nav.work" />
-                </h2>
+                {/* Header */}
+                <div
+                    ref={headerRef}
+                    className="mb-20 flex items-end justify-between"
+                >
+                    <h2 className="font-instrument text-6xl tracking-[-0.04em] md:text-9xl">
+                        <LocalizedText id="nav.work" />
+                    </h2>
 
-                <span className="text-[11px] uppercase tracking-[0.12em]">
-                    <LocalizedText id="work.subtitle" />
-                </span>
-            </div>
+                    <span className="text-[11px] uppercase tracking-[0.12em]">
+                        <LocalizedText id="work.subtitle" />
+                    </span>
+                </div>
 
-            {/* Projects */}
-            <div
-                ref={projectsRef}
-                onMouseMove={handleMouseMove}
-            >
-                {projects.map((project) => (
-                    <Link
-                        key={project.slug}
-                        href={`/projects/${project.slug}`}
-                        onMouseEnter={(event) => {
-                            previewRef.current?.moveTo(event.clientX + 30, event.clientY + 30);
-                            setPreviewImage(project.image);
-                            setActiveProject(project.slug);
-                        }}
-                        onMouseLeave={() =>
-                            setActiveProject(null)
-                        }
-                        onClick={(event) =>
-                            handleProjectClick(
-                                event,
-                                project.slug
-                            )
-                        }
-                        className="group block border-t border-black/15 py-10 transition-opacity duration-300 hover:opacity-70"
-                    >
-                        <div className="project-row grid grid-cols-[40px_1fr_auto] items-start gap-6 md:grid-cols-[60px_1fr_200px_auto]">
+                {/* Projects */}
+                <div
+                    ref={projectsRef}
+                    onMouseMove={handleMouseMove}
+                >
+                    {projects.map((project) => (
+                        <Link
+                            key={project.slug}
+                            href={`/projects/${project.slug}`}
+                            onMouseEnter={(event) => {
+                                previewRef.current?.moveTo(event.clientX, event.clientY);
+                                setPreviewImage(project.image);
+                                setActiveProject(project.slug);
+                            }}
+                            onMouseLeave={() =>
+                                setActiveProject(null)
+                            }
+                            onClick={(event) =>
+                                handleProjectClick(
+                                    event,
+                                    project.slug
+                                )
+                            }
+                            className="group block border-t border-black/15 py-10 transition-opacity duration-300 hover:opacity-70"
+                        >
+                            <div className="project-row grid grid-cols-[40px_1fr_auto] items-start gap-6 md:grid-cols-[60px_1fr_200px_auto]">
 
-                            {/* Number */}
-                            <span className="text-[11px] uppercase tracking-[0.1em]">
-                                {project.number}
-                            </span>
+                                {/* Number */}
+                                <span className="text-[11px] uppercase tracking-[0.1em]">
+                                    {project.number}
+                                </span>
 
-                            {/* Project information */}
-                            <div>
-                                <h3 className="italic text-4xl leading-none tracking-[-0.03em] transition-transform duration-500 ease-out group-hover:translate-x-3 md:text-6xl">
-                                    <LocalizedText id={project.titleKey} />
-                                </h3>
+                                {/* Project information */}
+                                <div>
+                                    <h3 className="italic text-4xl leading-none tracking-[-0.03em] transition-transform duration-500 ease-out group-hover:translate-x-3 md:text-6xl">
+                                        <LocalizedText id={project.titleKey} />
+                                    </h3>
 
-                                <p className="mt-3 text-xs uppercase tracking-[0.1em]">
-                                    {project.technologies}
-                                </p>
+                                    <p className="mt-3 text-xs uppercase tracking-[0.1em]">
+                                        {project.technologies}
+                                    </p>
+                                </div>
+
+                                {/* Description */}
+                                <span className="hidden text-xs uppercase tracking-[0.1em] md:block">
+                                    <LocalizedText id={project.descriptionKey} />
+                                </span>
+
+                                {/* Year */}
+                                <span className="text-xs uppercase tracking-[0.1em]">
+                                    {project.year}
+                                </span>
                             </div>
-
-                            {/* Description */}
-                            <span className="hidden text-xs uppercase tracking-[0.1em] md:block">
-                                <LocalizedText id={project.descriptionKey} />
-                            </span>
-
-                            {/* Year */}
-                            <span className="text-xs uppercase tracking-[0.1em]">
-                                {project.year}
-                            </span>
-                        </div>
-                    </Link>
-                ))}
-            </div>
+                        </Link>
+                    ))}
+                </div>
+            </section>
 
             {/* Floating preview */}
             <ProjectPreview
@@ -280,7 +282,7 @@ const Projects = () => {
                 image={previewImage}
                 visible={activeProject !== null}
             />
-        </section>
+        </>
     );
 };
 

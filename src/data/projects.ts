@@ -1,4 +1,9 @@
 import type { TranslationKey } from "@/i18n";
+import type { StaticImageData } from "next/image";
+import web7 from "../../public/projects/web7.png";
+import goodMeals from "../../public/projects/goodmeals.png";
+import bananaIsland from "../../public/projects/bananaisland.png";
+import warehouse from "../../public/projects/managementsys.png";
 
 interface Project {
     number: string;
@@ -7,7 +12,7 @@ interface Project {
     descriptionKey: TranslationKey;
     year: string;
     technologies: string;
-    image: string;
+    image: StaticImageData;
     url?: string;
 }
 
@@ -19,7 +24,7 @@ export const projects: Project[] = [
         descriptionKey: "projects.web7-devs.description",
         year: "2026",
         technologies: "Next.js · TypeScript · GSAP",
-        image: "/projects/web7.png",
+        image: web7,
         url: "https://web7devs.com/",
     },
     {
@@ -29,7 +34,7 @@ export const projects: Project[] = [
         descriptionKey: "projects.good-meals.description",
         year: "2026",
         technologies: "Next.js · TypeScript · GSAP",
-        image: "/projects/goodmeals.png",
+        image: goodMeals,
         url: "https://goodmeals.es/",
     },
     {
@@ -39,7 +44,7 @@ export const projects: Project[] = [
         descriptionKey: "projects.bananaisland-gallery.description",
         year: "2025",
         technologies: "React · Java Script · HTML · CSS",
-        image: "/projects/bananaisland.png",
+        image: bananaIsland,
     },
     {
         number: "04",
@@ -48,6 +53,6 @@ export const projects: Project[] = [
         descriptionKey: "projects.warehouse-management-system.description",
         year: "2026",
         technologies: "Laravel · PHP · Blade · SCSS · MySQL",
-        image: "/projects/managementsys.png",
+        image: warehouse,
     },
 ];
