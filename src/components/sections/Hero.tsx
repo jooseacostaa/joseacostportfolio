@@ -26,23 +26,29 @@ const Hero = () => {
             if (!titleIntro || !titleScroll || !hero || !about) return;
 
 
-            // Intro
-            gsap.fromTo(
-                titleIntro,
-                {
-                    opacity: 0,
-                    y: 100,
-                    scale: 0.8,
-                },
-                {
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                    duration: 1.4,
-                    delay: 0.3,
-                    ease: "power3.out",
-                }
-            );
+            if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+                const intro = gsap.fromTo(
+                    titleIntro,
+                    { opacity: 0, y: 100, scale: 0.8 },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        scale: 1,
+                        duration: 1.4,
+                        delay: 0.3,
+                        ease: "power3.out",
+                        paused: true,
+                    }
+                );
+
+                // Wait for both styles, but still reveal the title if a font fails.
+                Promise.allSettled([
+                    document.fonts.load('400 1em "Instrument Serif"'),
+                    document.fonts.load('italic 400 1em "Instrument Serif"'),
+                ]).then(() => {
+                    if (!ctx.isReverted) intro.restart(true);
+                });
+            }
 
             // Scroll
             gsap.to(titleScroll, {
@@ -127,7 +133,7 @@ const Hero = () => {
                 ref={titleScrollRef}
                 className="absolute inset-x-0 top-[25%] z-10 flex justify-center pointer-events-none"
             >
-                <div ref={titleIntroRef}>
+                <div ref={titleIntroRef} className="hero-title-intro">
                     <h1 className="font-instrument text-center text-[clamp(6rem,21vw,22rem)] font-normal leading-[0.75] tracking-[-0.05em]">
                         <span>JOSÉ </span>
                         <span className="italic">

@@ -20,6 +20,13 @@
     font-family: "Instrument Serif", serif;
 }
 
+/* Keep the server-rendered title hidden until its entrance starts. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hero-title-intro {
+        opacity: 0;
+    }
+}
+
 :root {
     --background: #EFEFED;
     --foreground: #111111;
