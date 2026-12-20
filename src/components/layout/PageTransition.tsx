@@ -1,131 +1,112 @@
 "use client";
 
-import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useRef,
-    useState,
-} from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { PreviewOrigin } from "@/components/ui/ProjectPreview";
 
-interface TransitionOrigin {
-    left: number;
-    top: number;
-    width: number;
-    height: number;
+gsap.registerPlugin(ScrollTrigger);
+
+interface PendingProject {
+    slug: string;
+    origin: PreviewOrigin | null;
 }
 
-interface TransitionRequest {
-    href: string;
-    image: string;
-    origin: TransitionOrigin;
-}
+const TransitionContext = createContext<RefObject<PendingProject | null> | null>(null);
 
-interface TransitionState extends TransitionRequest {
-    hasNavigated: boolean;
-}
-
-const PageTransitionContext = createContext<{
-    startProjectTransition: (request: TransitionRequest) => void;
-} | null>(null);
-
-export const usePageTransition = () => {
-    const context = useContext(PageTransitionContext);
-
-    if (!context) {
-        throw new Error("usePageTransition must be used inside PageTransition");
-    }
-
-    return context;
-};
-
-const PageTransition = ({ children }: { children: React.ReactNode }) => {
-    const router = useRouter();
+export default function PageTransition({ children }: { children: ReactNode }) {
+    const pendingRef = useRef<PendingProject | null>(null);
     const pathname = usePathname();
-    const overlayRef = useRef<HTMLDivElement>(null);
-    const [transition, setTransition] = useState<TransitionState | null>(null);
 
-    const startProjectTransition = useCallback((request: TransitionRequest) => {
-        if (transition) return;
-
-        setTransition({ ...request, hasNavigated: false });
-    }, [transition]);
-
+    // Keep the origin across effect remounts, but never replay it on history navigation.
     useEffect(() => {
-        if (!transition || transition.hasNavigated || !overlayRef.current) return;
+        if (pendingRef.current && pathname !== `/projects/${pendingRef.current.slug}`) {
+            pendingRef.current = null;
+        }
+    }, [pathname]);
 
-        const overlay = overlayRef.current;
-        const timeline = gsap.timeline({
-            onComplete: () => {
-                setTransition((current) => current
-                    ? { ...current, hasNavigated: true }
-                    : null);
-                router.push(transition.href);
-            },
-        });
+    return <TransitionContext.Provider value={pendingRef}>{children}</TransitionContext.Provider>;
+}
 
-        timeline.to(overlay, {
-            left: 0,
-            top: 0,
-            width: window.innerWidth,
-            height: window.innerHeight,
-            duration: 0.8,
-            ease: "power4.inOut",
-        });
+export function usePageTransition() {
+    const pendingRef = useContext(TransitionContext);
+    if (!pendingRef) throw new Error("Missing PageTransition provider");
 
-        return () => {
-            timeline.kill();
-        };
-    }, [router, transition]);
+    return {
+        startProjectTransition(slug: string, origin: PreviewOrigin | null = null) {
+            pendingRef.current = { slug, origin };
+        },
+    };
+}
 
-    useEffect(() => {
-        if (!transition?.hasNavigated || pathname !== transition.href || !overlayRef.current) return;
-
-        const overlay = overlayRef.current;
-        const fade = gsap.to(overlay, {
-            opacity: 0,
-            duration: 1,
-            delay: 0.1,
-            ease: "power2.inOut",
-            onComplete: () => setTransition(null),
-        });
-
-        return () => {
-            fade.kill();
-        };
-    }, [pathname, transition]);
-
+export function NextProjectLink({ slug, children }: { slug: string; children: ReactNode }) {
+    const { startProjectTransition } = usePageTransition();
     return (
-        <PageTransitionContext.Provider value={{ startProjectTransition }}>
+        <Link
+            href={`/projects/${slug}`}
+            onNavigate={() => startProjectTransition(slug)}
+            className="ml-auto flex items-center gap-4 border-t border-black/25 pt-4 text-[11px] uppercase tracking-[0.12em] hover:underline underline-offset-4"
+        >
             {children}
-
-            {transition && (
-                <div
-                    ref={overlayRef}
-                    className="pointer-events-none fixed z-[100] overflow-hidden"
-                    style={{
-                        left: transition.origin.left,
-                        top: transition.origin.top,
-                        width: transition.origin.width,
-                        height: transition.origin.height,
-                    }}
-                >
-                    <Image
-                        src={transition.image}
-                        alt=""
-                        fill
-                        priority
-                        sizes="100vw"
-                        className="object-cover"
-                    />
-                </div>
-            )}
-        </PageTransitionContext.Provider>
+            <span aria-hidden="true" className="text-xl leading-none">→</span>
+        </Link>
     );
-};
+}
 
-export default PageTransition;
+export function ProjectStage({ slug, children }: { slug: string; children: ReactNode }) {
+    const pendingRef = useContext(TransitionContext);
+    const stage = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const container = stage.current;
+        const image = container?.querySelector<HTMLImageElement>("[data-project-image]");
+        if (!container || !image || pendingRef?.current?.slug !== slug) return;
+
+        const { origin } = pendingRef.current;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const ctx = gsap.context(() => {
+            const target = image.getBoundingClientRect();
+            if (origin && target.width && target.top < window.innerHeight) {
+                // Start the real image at the preview's center, size and tilt.
+                gsap.from(image, {
+                    x: origin.centerX - target.left - target.width / 2,
+                    y: origin.centerY - target.top - target.height / 2,
+                    scale: origin.width / target.width,
+                    rotation: origin.rotation,
+                    borderRadius: 0,
+                    duration: 1.05,
+                    ease: "power3.inOut",
+                    clearProps: "transform,borderRadius",
+                });
+            } else {
+                gsap.fromTo(image, {
+                    clipPath: "inset(0 100% 0 0 round 8px)",
+                }, {
+                    clipPath: "inset(0 0% 0 0 round 8px)",
+                    duration: 0.95,
+                    ease: "power3.inOut",
+                    clearProps: "clipPath",
+                    scrollTrigger: { trigger: image, start: "top 94%", once: true },
+                });
+            }
+
+            gsap.from("[data-project-detail]", {
+                opacity: 0,
+                y: 28,
+                duration: 0.72,
+                stagger: 0.09,
+                delay: origin ? 0.38 : 0.08,
+                ease: "power3.out",
+                clearProps: "opacity,transform",
+            });
+        }, container);
+
+        return () => ctx.revert();
+    }, [pendingRef, slug]);
+
+    return <div ref={stage} className="relative z-10 flex min-h-0 flex-1 flex-col">{children}</div>;
+}

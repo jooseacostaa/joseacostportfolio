@@ -20,6 +20,7 @@ const en = {
     "skills.tools": "Tools",
     "footer.backToTop": "Back to top ↑",
     "project.back": "Back to work",
+    "project.next": "Next project",
     "project.about": "About",
     "project.technologies": "Technologies",
     "project.website": "Website",

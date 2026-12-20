@@ -9,8 +9,15 @@ interface ProjectPreviewProps {
     visible: boolean;
 }
 
+export interface PreviewOrigin {
+    centerX: number;
+    centerY: number;
+    width: number;
+    rotation: number;
+}
+
 export interface ProjectPreviewHandle {
-    getBounds: () => DOMRect | null;
+    getOrigin: () => PreviewOrigin | null;
     moveTo: (x: number, y: number) => void;
 }
 
@@ -31,7 +38,7 @@ const ProjectPreview = forwardRef<ProjectPreviewHandle, ProjectPreviewProps>(
                 motionRef.current = {
                     x: gsap.quickTo(previewRef.current, "x", { duration: 0.6, ease: "power3.out" }),
                     y: gsap.quickTo(previewRef.current, "y", { duration: 0.6, ease: "power3.out" }),
-                    rotate: gsap.quickTo(visualRef.current, "rotate", { duration: 0.6, ease: "power3.out" }),
+                    rotate: gsap.quickTo(visualRef.current, "rotation", { duration: 0.6, ease: "power3.out" }),
                 };
             });
 
@@ -43,9 +50,17 @@ const ProjectPreview = forwardRef<ProjectPreviewHandle, ProjectPreviewProps>(
         }, []);
 
         useImperativeHandle(ref, () => ({
-            getBounds: () => {
-                const bounds = visualRef.current?.getBoundingClientRect();
-                return visible && bounds && bounds.width > 0 && bounds.height > 0 ? bounds : null;
+            getOrigin: () => {
+                const element = visualRef.current;
+                if (!visible || !element?.offsetWidth || !element.naturalWidth) return null;
+
+                const bounds = element.getBoundingClientRect();
+                return {
+                    centerX: bounds.left + bounds.width / 2,
+                    centerY: bounds.top + bounds.height / 2,
+                    width: element.offsetWidth * Number(gsap.getProperty(element, "scaleX")),
+                    rotation: Number(gsap.getProperty(element, "rotation")),
+                };
             },
             moveTo: (clientX, clientY) => {
                 const motion = motionRef.current;
@@ -91,6 +106,7 @@ const ProjectPreview = forwardRef<ProjectPreviewHandle, ProjectPreviewProps>(
                     ref={visualRef}
                     src={image}
                     alt=""
+                    loading={visible ? "eager" : "lazy"}
                     unoptimized
                     className="h-auto max-h-full w-auto max-w-full opacity-0"
                 />

@@ -3,7 +3,6 @@
 import { LocalizedText } from "@/components/layout/LanguageProvider";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -17,7 +16,6 @@ import { usePageTransition } from "@/components/layout/PageTransition";
 gsap.registerPlugin(ScrollTrigger);
 
 const Projects = () => {
-    const router = useRouter();
     const { startProjectTransition } = usePageTransition();
 
     /*
@@ -152,51 +150,6 @@ const Projects = () => {
         previewRef.current?.moveTo(event.clientX, event.clientY);
     };
 
-    /*
-     * Project transition
-     */
-    const handleProjectClick = (
-        event: React.MouseEvent<HTMLAnchorElement>,
-        slug: string
-    ) => {
-        if (
-            event.defaultPrevented ||
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey ||
-            event.currentTarget.hasAttribute("download") ||
-            (event.currentTarget.target && event.currentTarget.target !== "_self")
-        ) {
-            return;
-        }
-
-        event.preventDefault();
-
-        const project = projects.find(
-            (item) => item.slug === slug
-        );
-
-        const bounds = previewRef.current?.getBounds();
-
-        if (!project || !bounds) {
-            router.push(`/projects/${slug}`);
-            return;
-        }
-
-        startProjectTransition({
-            href: `/projects/${slug}`,
-            image: project.image.src,
-            origin: {
-                left: bounds.left,
-                top: bounds.top,
-                width: bounds.width,
-                height: bounds.height,
-            },
-        });
-    };
-
     return (
         <>
             <section
@@ -235,12 +188,10 @@ const Projects = () => {
                             onMouseLeave={() =>
                                 setActiveProject(null)
                             }
-                            onClick={(event) =>
-                                handleProjectClick(
-                                    event,
-                                    project.slug
-                                )
-                            }
+                            onNavigate={() => startProjectTransition(
+                                project.slug,
+                                activeProject === project.slug ? previewRef.current?.getOrigin() : null
+                            )}
                             className="group block border-t border-black/15 py-10 transition-opacity duration-300 hover:opacity-70"
                         >
                             <div className="project-row grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 sm:gap-6 md:grid-cols-[60px_minmax(0,1fr)_200px_auto]">

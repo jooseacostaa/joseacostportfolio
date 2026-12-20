@@ -1,5 +1,6 @@
 import { dictionaries } from "@/i18n";
 import { LocalizedText, LanguageSwitch } from "@/components/layout/LanguageProvider";
+import { NextProjectLink, ProjectStage } from "@/components/layout/PageTransition";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -37,6 +38,7 @@ export async function generateMetadata({ params }: ProjectPageProps) {
 
 const ProjectPage = async ({ params }: ProjectPageProps) => {
     const project = getProject((await params).slug);
+    const nextProject = projects[(projects.indexOf(project) + 1) % projects.length];
 
     return (
         <main className="relative flex min-h-dvh w-full flex-col px-6 py-6 md:px-8 md:py-8">
@@ -45,10 +47,10 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
             <ProjectBackground />
 
             {/* Content */}
-            <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+            <ProjectStage slug={project.slug}>
 
                 {/* Header */}
-                <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.12em]">
+                <header data-project-detail className="flex shrink-0 flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.12em]">
                     <Link
                         href="/"
                         className="group relative inline-block"
@@ -78,7 +80,7 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
                     <div className="flex min-w-0 flex-col">
 
                         {/* Metadata */}
-                        <div className="flex justify-between text-[11px] uppercase tracking-[0.12em]">
+                        <div data-project-detail className="flex justify-between text-[11px] uppercase tracking-[0.12em]">
                             <span>
                                 {project.number}
                             </span>
@@ -92,12 +94,12 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
                         <div className="mt-12">
 
                             {/* Title */}
-                            <h1 className="font-instrument text-[clamp(3rem,17vw,5rem)] leading-[0.88] tracking-[-0.05em] wrap-anywhere md:text-[min(9vw,10rem)]">
+                            <h1 data-project-detail className="font-instrument text-[clamp(3rem,17vw,5rem)] leading-[0.88] tracking-[-0.05em] wrap-anywhere md:text-[min(9vw,10rem)]">
                                 <LocalizedText id={project.titleKey} />
                             </h1>
 
                             {/* Description */}
-                            <div className="mt-12">
+                            <div data-project-detail className="mt-12">
                                 <span className="text-[11px] uppercase tracking-[0.12em]">
                                     <LocalizedText id="project.about" />
                                 </span>
@@ -110,7 +112,7 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
                         </div>
 
                         {/* Bottom information */}
-                        <div className="mt-12 grid gap-8 sm:grid-cols-2">
+                        <div data-project-detail className="mt-12 grid gap-8 sm:grid-cols-2">
 
                             {/* Technologies */}
                             <div>
@@ -148,16 +150,23 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
 
                     {/* Right — Project image */}
                     <Image
+                        data-project-image
                         src={project.image}
                         alt={dictionaries.en[project.titleKey]}
                         loading="eager"
-                        sizes="(max-width: 767px) 100vw, 50vw"
-                        className="h-auto w-full rounded-lg"
+                        unoptimized
+                        className="relative z-10 h-auto w-full rounded-lg"
                     />
 
                 </section>
 
-            </div>
+                <div data-project-detail className="flex">
+                    <NextProjectLink slug={nextProject.slug}>
+                        <LocalizedText id="project.next" />
+                        <span>{nextProject.number}</span>
+                    </NextProjectLink>
+                </div>
+            </ProjectStage>
 
         </main>
     );

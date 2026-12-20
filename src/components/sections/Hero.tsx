@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import PortfolioBackground from "@/components/ui/PortfolioBackground";
+import HeroTitle from "./HeroTitle";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -134,12 +135,7 @@ const Hero = () => {
                 className="pointer-events-none relative z-10 flex justify-center"
             >
                 <div ref={titleIntroRef} className="hero-title-intro">
-                    <h1 className="font-instrument pb-[0.24em] text-center text-[clamp(min(25vw,6rem),21vw,22rem)] font-normal leading-[0.75] tracking-[-0.05em]">
-                        <span>JOSÉ </span>
-                        <span className="italic">
-                            ACOSTA
-                        </span>
-                    </h1>
+                    <HeroTitle />
                 </div>
             </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { LocalizedText } from "@/components/layout/LanguageProvider";
+import { LocalizedText, useTranslations } from "@/components/layout/LanguageProvider";
 
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
@@ -10,12 +10,47 @@ import SkillsPanel from "./SkillsPanel";
 
 gsap.registerPlugin(ScrollTrigger);
 
+function AboutIntro() {
+    const text = useTranslations()["about.intro"];
+    const paragraph = useRef<HTMLParagraphElement>(null);
+
+    useLayoutEffect(() => {
+        const element = paragraph.current;
+        if (!element) return;
+
+        const media = gsap.matchMedia();
+        media.add("(prefers-reduced-motion: no-preference)", () => {
+            gsap.fromTo(element.children, { opacity: 0.42 }, {
+                opacity: 1,
+                ease: "none",
+                duration: 0.12,
+                stagger: { amount: 1 },
+                scrollTrigger: {
+                    trigger: element,
+                    start: "clamp(top 85%)",
+                    end: "clamp(bottom 62%)",
+                    scrub: 0.35,
+                },
+            });
+        });
+
+        return () => media.revert();
+    }, [text]);
+
+    return (
+        <p ref={paragraph} className="font-instrument max-w-4xl text-4xl leading-[0.95] tracking-[-0.035em] md:text-6xl">
+            {text.split(" ").map((word, i) => (
+                <span key={i}>{i > 0 && " "}{word}</span>
+            ))}
+        </p>
+    );
+}
+
 const About = () => {
     const [skillsOpen, setSkillsOpen] = useState(false);
 
     const aboutRef = useRef<HTMLElement | null>(null);
     const titleRef = useRef<HTMLDivElement | null>(null);
-    const contentRef = useRef<HTMLDivElement | null>(null);
     const infoRef = useRef<HTMLDivElement | null>(null);
     const actionsRef = useRef<HTMLDivElement | null>(null);
 
@@ -23,11 +58,10 @@ const About = () => {
         const ctx = gsap.context(() => {
             const about = aboutRef.current;
             const title = titleRef.current;
-            const content = contentRef.current;
             const info = infoRef.current;
             const actions = actionsRef.current;
 
-            if (!about || !title || !content || !info || !actions) return;
+            if (!about || !title || !info || !actions) return;
 
             const buttons = actions.querySelectorAll(
                 ".about-action"
@@ -45,12 +79,6 @@ const About = () => {
                 opacity: 0,
                 y: 100,
                 scale: 0.6,
-            });
-
-            gsap.set(content, {
-                opacity: 0,
-                y: 80,
-                scale: 0.8,
             });
 
             gsap.set(details, {
@@ -86,17 +114,6 @@ const About = () => {
                     ease: "power3.out",
                 })
                 .to(
-                    content,
-                    {
-                        opacity: 1,
-                        y: 0,
-                        scale: 1,
-                        duration: 1.1,
-                        ease: "power3.out",
-                    },
-                    "-=0.65"
-                )
-                .to(
                     details,
                     {
                         opacity: 1,
@@ -123,19 +140,6 @@ const About = () => {
             // -------------------------
             // Exit animation
             // -------------------------
-
-            gsap.to(content, {
-                y: -120,
-                scale: 0.82,
-                opacity: 0,
-                ease: "none",
-                scrollTrigger: {
-                    trigger: about,
-                    start: "45% top",
-                    end: "100% top",
-                    scrub: 1,
-                },
-            });
 
             gsap.to(title, {
                 y: -180,
@@ -176,7 +180,6 @@ const About = () => {
 
             {/* Content */}
             <div
-                ref={contentRef}
                 className="grid gap-16 sm:px-4 lg:grid-cols-[minmax(0,1fr)_280px] xl:px-16"
             >
                 {/* Information */}
@@ -184,9 +187,7 @@ const About = () => {
                     ref={infoRef}
                     className="flex flex-col justify-between"
                 >
-                    <p className="font-instrument max-w-4xl text-4xl leading-[0.95] tracking-[-0.035em] md:text-6xl">
-                        <LocalizedText id="about.intro" />
-                    </p>
+                    <AboutIntro />
 
                     <div className="mt-16 grid grid-cols-2 gap-4 wrap-anywhere sm:flex sm:gap-16 md:mt-24">
                         <div className="about-detail">

@@ -22,6 +22,7 @@ const es = {
     "skills.tools": "Herramientas",
     "footer.backToTop": "Volver arriba ↑",
     "project.back": "Volver a proyectos",
+    "project.next": "Siguiente proyecto",
     "project.about": "Sobre el proyecto",
     "project.technologies": "Tecnologías",
     "project.website": "Sitio web",
