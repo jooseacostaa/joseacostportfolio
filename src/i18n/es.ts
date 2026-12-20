@@ -14,6 +14,7 @@ const es = {
     "about.role": "Desarrollador de software",
     "contact.email": "Escríbeme",
     "contact.phone": "Llámame",
+    "contact.downloadCV": "Descargar CV (PDF)",
     "skills.title": "Habilidades",
     "work.subtitle": "Proyectos seleccionados",
     "skills.close": "Cerrar",

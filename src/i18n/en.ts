@@ -12,6 +12,7 @@ const en = {
     "about.role": "Software Developer",
     "contact.email": "Mail me",
     "contact.phone": "Call me",
+    "contact.downloadCV": "Download CV (PDF)",
     "skills.title": "Skills",
     "work.subtitle": "Selected projects",
     "skills.close": "Close",

@@ -244,6 +244,15 @@ const About = () => {
                         <span>↗</span>
                     </a>
 
+                    <a
+                        href="/CV_Jose_Acosta.pdf"
+                        download="CV_Jose_Acosta.pdf"
+                        className="about-action flex h-14 items-center justify-between bg-black px-6 text-[11px] uppercase tracking-[0.12em] text-white transition-all duration-300 hover:bg-transparent hover:text-black"
+                    >
+                        <span><LocalizedText id="contact.downloadCV" /></span>
+                        <span aria-hidden="true" className="text-lg">↓</span>
+                    </a>
+
                     <button
                         type="button"
                         onClick={() => setSkillsOpen(true)}
